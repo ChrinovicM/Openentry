@@ -1,0 +1,1312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CSC 310 — Door Entry System Explorer</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:       #0d0f12;
+  --surface:  #151820;
+  --surface2: #1c2030;
+  --border:   #2a2f3d;
+  --border2:  #3a3f52;
+  --text:     #e2e6f0;
+  --muted:    #7a8099;
+  --accent:   #4f8ef7;
+  --accent2:  #2563c4;
+  --green:    #2ec47a;
+  --green-bg: #0d2a1c;
+  --red:      #f25f5c;
+  --red-bg:   #2a0d0d;
+  --amber:    #f5a623;
+  --amber-bg: #2a1d08;
+  --mono:     'IBM Plex Mono', monospace;
+  --sans:     'IBM Plex Sans', sans-serif;
+  --r:        6px;
+  --r2:       10px;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 14px; }
+body {
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  line-height: 1.6;
+}
+
+/* ── HEADER ── */
+header {
+  border-bottom: 1px solid var(--border);
+  padding: 14px 24px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  position: sticky;
+  top: 0;
+  background: var(--bg);
+  z-index: 100;
+}
+.logo {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  color: var(--accent);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.header-sep { width: 1px; height: 20px; background: var(--border); }
+.header-title {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+/* ── LAYOUT ── */
+.layout { display: flex; height: calc(100vh - 49px); }
+
+/* ── SIDEBAR ── */
+.sidebar {
+  width: 200px;
+  min-width: 200px;
+  border-right: 1px solid var(--border);
+  padding: 16px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 16px;
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 400;
+  border-left: 2px solid transparent;
+  transition: all 0.12s;
+  user-select: none;
+}
+.nav-item:hover { color: var(--text); background: var(--surface); }
+.nav-item.active {
+  color: var(--text);
+  background: var(--surface);
+  border-left-color: var(--accent);
+  font-weight: 500;
+}
+.nav-icon { font-size: 14px; width: 18px; text-align: center; }
+.nav-section {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.15em;
+  color: var(--muted);
+  padding: 14px 16px 4px;
+  text-transform: uppercase;
+}
+
+/* ── MAIN ── */
+.main {
+  flex: 1;
+  overflow-y: auto;
+  padding: 28px 32px;
+}
+.panel { display: none; }
+.panel.active { display: block; }
+
+/* ── TYPOGRAPHY ── */
+.page-title {
+  font-size: 18px;
+  font-weight: 500;
+  margin-bottom: 4px;
+}
+.page-sub {
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 24px;
+  font-family: var(--mono);
+}
+
+/* ── CARDS ── */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r2);
+  padding: 20px;
+  margin-bottom: 16px;
+}
+.card-title {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 14px;
+}
+
+/* ── FORM ELEMENTS ── */
+label {
+  display: block;
+  font-size: 11px;
+  color: var(--muted);
+  margin-bottom: 5px;
+  font-family: var(--mono);
+  letter-spacing: 0.05em;
+}
+select, input[type=text], input[type=time], input[type=number] {
+  width: 100%;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 12px;
+  padding: 8px 10px;
+  outline: none;
+  transition: border-color 0.12s;
+}
+select:focus, input:focus { border-color: var(--accent); }
+select option { background: var(--surface2); }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border-radius: var(--r);
+  border: 1px solid var(--border2);
+  background: var(--surface2);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.12s;
+  white-space: nowrap;
+  letter-spacing: 0.03em;
+}
+.btn:hover { border-color: var(--accent); color: var(--accent); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn.primary:hover { background: var(--accent2); border-color: var(--accent2); color: #fff; }
+.btn.success { background: var(--green-bg); border-color: var(--green); color: var(--green); }
+.btn.danger  { background: var(--red-bg);   border-color: var(--red);   color: var(--red); }
+.btn.sm { padding: 5px 10px; font-size: 10px; }
+
+/* ── GRIDS ── */
+.g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.g3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+.g4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 12px; }
+.g-field { display: flex; flex-direction: column; gap: 0; }
+
+/* ── RESULT BOX ── */
+.result-box {
+  font-family: var(--mono);
+  font-size: 12px;
+  padding: 14px 16px;
+  border-radius: var(--r);
+  border: 1px solid var(--border);
+  background: var(--surface2);
+  line-height: 1.7;
+  white-space: pre-wrap;
+  min-height: 52px;
+  transition: all 0.2s;
+}
+.result-box.permit {
+  border-color: var(--green);
+  background: var(--green-bg);
+  color: var(--green);
+}
+.result-box.deny {
+  border-color: var(--red);
+  background: var(--red-bg);
+  color: var(--red);
+}
+.result-box.info {
+  border-color: var(--accent);
+  background: #0d1828;
+  color: var(--accent);
+}
+
+/* ── TABLE ── */
+.tbl-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--mono);
+  font-size: 12px;
+}
+thead th {
+  text-align: left;
+  padding: 9px 12px;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+  background: var(--surface);
+}
+tbody td {
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+  white-space: nowrap;
+}
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover td { background: var(--surface2); }
+
+/* ── BADGE ── */
+.badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 99px;
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 500;
+}
+.badge-green { background: var(--green-bg); color: var(--green); border: 1px solid var(--green); }
+.badge-red   { background: var(--red-bg);   color: var(--red);   border: 1px solid var(--red); }
+.badge-amber { background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber); }
+.badge-blue  { background: #0d1828;         color: var(--accent); border: 1px solid var(--accent); }
+
+/* ── STAT CARDS ── */
+.stat-row { display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; margin-bottom: 20px; }
+.stat {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r2);
+  padding: 16px;
+}
+.stat-val { font-size: 28px; font-weight: 300; font-family: var(--mono); color: var(--text); }
+.stat-lbl { font-size: 10px; color: var(--muted); font-family: var(--mono); letter-spacing: 0.08em; text-transform: uppercase; margin-top: 2px; }
+
+/* ── SAMPLES ROW ── */
+.sample-row { display: flex; gap: 8px; align-items: flex-end; flex-wrap: wrap; }
+
+/* ── SQL DISPLAY ── */
+.sql-box {
+  font-family: var(--mono);
+  font-size: 11px;
+  padding: 10px 14px;
+  background: #0a0c10;
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  color: #7a8099;
+  margin-bottom: 14px;
+  word-break: break-all;
+}
+.sql-kw { color: #4f8ef7; }
+.sql-val { color: #f5a623; }
+
+/* ── EMPTY STATE ── */
+.empty { text-align: center; padding: 32px; color: var(--muted); font-size: 12px; font-family: var(--mono); }
+
+/* ── DIVIDER ── */
+.divider { height: 1px; background: var(--border); margin: 20px 0; }
+
+/* ── FLEX UTILS ── */
+.flex { display: flex; }
+.gap8 { gap: 8px; }
+.gap12 { gap: 12px; }
+.items-end { align-items: flex-end; }
+.mt8 { margin-top: 8px; }
+.mt12 { margin-top: 12px; }
+.mt16 { margin-top: 16px; }
+.mt20 { margin-top: 20px; }
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">CSC 310</div>
+  <div class="header-sep"></div>
+  <div class="header-title">Door Entry System Explorer — Spring 2026</div>
+</header>
+
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <nav class="sidebar">
+    <div class="nav-section">Entry</div>
+    <div class="nav-item active" onclick="showPanel('entry')">
+      <span class="nav-icon">🚪</span> Door Swipe
+    </div>
+    <div class="nav-section">Admin</div>
+    <div class="nav-item" onclick="showPanel('analytics')">
+      <span class="nav-icon">📊</span> Analytics
+    </div>
+    <div class="nav-item" onclick="showPanel('permissions')">
+      <span class="nav-icon">🔑</span> Permissions
+    </div>
+    <div class="nav-item" onclick="showPanel('exceptions')">
+      <span class="nav-icon">🚫</span> Exceptions
+    </div>
+    <div class="nav-item" onclick="showPanel('people')">
+      <span class="nav-icon">??</span> People
+    </div>
+    <div class="nav-section">Data</div>
+    <div class="nav-item" onclick="showPanel('browse')">
+      <span class="nav-icon">🗄</span> Browse Tables
+    </div>
+    <div class="nav-item" onclick="showPanel('simulate')">
+      <span class="nav-icon">⚡</span> Simulate
+    </div>
+  </nav>
+
+  <!-- MAIN CONTENT -->
+  <main class="main">
+
+    <!-- ══════════════════════════════════════════════════════ -->
+    <!-- PANEL: DOOR ENTRY -->
+    <!-- ══════════════════════════════════════════════════════ -->
+    <div id="panel-entry" class="panel active">
+      <div class="page-title">Door Swipe Simulator</div>
+      <div class="page-sub">Simulates a card swipe — checks building status, exceptions, and permissions</div>
+
+      <div class="card">
+        <div class="card-title">Swipe parameters</div>
+        <div class="g4" style="margin-bottom:12px">
+          <div class="g-field">
+            <label>Building</label>
+            <select id="e-building" onchange="onBuildingChange('e')">
+              <option value="17">17 — Science Hall</option>
+              <option value="25">25 — Engineering Tower</option>
+              <option value="42">42 — Library Annex</option>
+            </select>
+          </div>
+          <div class="g-field">
+            <label>Room</label>
+            <select id="e-room"></select>
+          </div>
+          <div class="g-field">
+            <label>Person</label>
+            <select id="e-person">
+              <option value="66">66 ? Dave Student</option>
+              <option value="84">84 ? Carol Staff</option>
+              <option value="99">99 ? Bob Faculty</option>
+              <option value="1007">1007 ? Alice Admin</option>
+              <option value="1999">1999 ? Chrinovic Mukulu</option>
+              <option value="2001">2001 ? Evan Engineer</option>
+              <option value="2002">2002 ? Fiona Faculty</option>
+              <option value="2003">2003 ? Sam Security</option>
+              <option value="2004">2004 ? Nia Network Admin</option>
+              <option value="2005">2005 ? Maya Maintenance</option>
+            </select>
+          </div>
+          <div class="g-field">
+            <label>Day of week</label>
+            <select id="e-dow">
+              <option value="0">0 — Monday</option>
+              <option value="1">1 — Tuesday</option>
+              <option value="2">2 — Wednesday</option>
+              <option value="3">3 — Thursday</option>
+              <option value="4">4 — Friday</option>
+              <option value="5" selected>5 — Saturday</option>
+              <option value="6">6 — Sunday</option>
+            </select>
+          </div>
+        </div>
+        <div class="g2">
+          <div class="g-field">
+            <label>Time (HH:MM)</label>
+            <input type="time" id="e-time" value="09:00">
+          </div>
+          <div class="g-field">
+            <label>Quick samples</label>
+            <div class="sample-row">
+              <button class="btn sm" onclick="loadSample(1)">Sample 1 ✓</button>
+              <button class="btn sm" onclick="loadSample(2)">Sample 2 ✗</button>
+              <button class="btn sm" onclick="loadSample(3)">Sample 3 ✓</button>
+              <button class="btn primary" onclick="checkEntry()">→ Check entry</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="e-result" class="result-box">Select parameters above, then click "Check entry".</div>
+
+      <div class="mt20">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+          <div class="card-title" style="margin:0">Entry log</div>
+          <button class="btn sm danger" onclick="clearLog()">Clear log</button>
+        </div>
+        <div id="log-wrap"><div class="empty">No entries yet. Permit some swipes above.</div></div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════════ -->
+    <!-- PANEL: ANALYTICS -->
+    <!-- ══════════════════════════════════════════════════════ -->
+    <div id="panel-analytics" class="panel">
+      <div class="page-title">Analytics Queries</div>
+      <div class="page-sub">All 10 queries from queries.txt — run live against the in-memory database</div>
+
+      <div class="stat-row" id="stat-row"></div>
+
+      <div class="card">
+        <div class="card-title">Select query</div>
+        <div class="g2" style="margin-bottom:12px">
+          <div class="g-field">
+            <label>Query</label>
+            <select id="aq-select" onchange="updateAQParams()">
+              <option value="1">Q1 — How many times was each room entered?</option>
+              <option value="2">Q2 — How many times did each person enter?</option>
+              <option value="3">Q3 — Times person P entered room R</option>
+              <option value="4">Q4 — Sorted entry log for person P in room R</option>
+              <option value="5">Q5 — Who has permission for building B / room R?</option>
+              <option value="6">Q6 — Who has the highest authority level?</option>
+              <option value="7">Q7 — Building status highest to lowest</option>
+              <option value="8">Q8 — What can person P enter by authority level?</option>
+              <option value="9">Q9 — Roles with permission for building B / room R</option>
+              <option value="10">Q10 — Who has permission for B/R in a time frame?</option>
+            </select>
+          </div>
+          <div class="g-field">
+            <label>Parameters</label>
+            <div id="aq-params" class="flex gap8 items-end"></div>
+          </div>
+        </div>
+        <button class="btn primary" onclick="runAQ()">Run query</button>
+      </div>
+
+      <div id="aq-sql" class="sql-box" style="display:none"></div>
+      <div id="aq-result"></div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════════ -->
+    <!-- PANEL: PERMISSIONS -->
+    <!-- ══════════════════════════════════════════════════════ -->
+    <div id="panel-permissions" class="panel">
+      <div class="page-title">Permission Manager</div>
+      <div class="page-sub">Grant or revoke access for a person to a building/room/time window</div>
+
+      <div class="card">
+        <div class="card-title">Grant new permission</div>
+        <div class="g4" style="margin-bottom:12px">
+          <div class="g-field">
+            <label>Person</label>
+            <select id="p-person">
+              <option value="66">66 ? Dave Student</option>
+              <option value="84">84 ? Carol Staff</option>
+              <option value="99">99 ? Bob Faculty</option>
+              <option value="1007">1007 ? Alice Admin</option>
+              <option value="1999">1999 ? Chrinovic Mukulu</option>
+              <option value="2001">2001 ? Evan Engineer</option>
+              <option value="2002">2002 ? Fiona Faculty</option>
+              <option value="2003">2003 ? Sam Security</option>
+              <option value="2004">2004 ? Nia Network Admin</option>
+              <option value="2005">2005 ? Maya Maintenance</option>
+            </select>
+          </div>
+          <div class="g-field">
+            <label>Building</label>
+            <select id="p-building" onchange="onBuildingChange('p')">
+              <option value="17">17 — Science Hall</option>
+              <option value="25">25 — Engineering Tower</option>
+              <option value="42">42 — Library Annex</option>
+            </select>
+          </div>
+          <div class="g-field">
+            <label>Room (–1 = entire building)</label>
+            <input type="number" id="p-room" value="-1" min="-1">
+          </div>
+          <div class="g-field">
+            <label>Authority level (1–5)</label>
+            <input type="number" id="p-auth" value="1" min="1" max="5">
+          </div>
+        </div>
+        <div class="g3">
+          <div class="g-field">
+            <label>Day of week (0–6, or –1 = any day)</label>
+            <input type="number" id="p-dow" value="-1" min="-1" max="6">
+          </div>
+          <div class="g-field">
+            <label>Start time</label>
+            <input type="time" id="p-start" value="08:00">
+          </div>
+          <div class="g-field">
+            <label>End time</label>
+            <input type="time" id="p-end" value="17:00">
+          </div>
+        </div>
+        <div class="flex gap8 mt12" style="align-items:center">
+          <button class="btn success" onclick="grantPerm()">Grant permission</button>
+          <span id="p-msg" style="font-size:11px;font-family:var(--mono);color:var(--muted)"></span>
+        </div>
+      </div>
+
+      <div class="card-title">Current permissions</div>
+      <div id="perm-table"></div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════════ -->
+    <!-- PANEL: EXCEPTIONS -->
+    <!-- ══════════════════════════════════════════════════════ -->
+    <div id="panel-exceptions" class="panel">
+      <div class="page-title">Exception Manager</div>
+      <div class="page-sub">Exceptions explicitly DENY entry — they override all permissions</div>
+
+      <div class="card">
+        <div class="card-title">Add deny exception</div>
+        <div class="g4" style="margin-bottom:12px">
+          <div class="g-field">
+            <label>Person</label>
+            <select id="ex-person">
+              <option value="66">66 ? Dave Student</option>
+              <option value="84">84 ? Carol Staff</option>
+              <option value="99">99 ? Bob Faculty</option>
+              <option value="1007">1007 ? Alice Admin</option>
+              <option value="1999">1999 ? Chrinovic Mukulu</option>
+              <option value="2001">2001 ? Evan Engineer</option>
+              <option value="2002">2002 ? Fiona Faculty</option>
+              <option value="2003">2003 ? Sam Security</option>
+              <option value="2004">2004 ? Nia Network Admin</option>
+              <option value="2005">2005 ? Maya Maintenance</option>
+            </select>
+          </div>
+          <div class="g-field">
+            <label>Building</label>
+            <select id="ex-building">
+              <option value="17">17 — Science Hall</option>
+              <option value="25">25 — Engineering Tower</option>
+              <option value="42">42 — Library Annex</option>
+            </select>
+          </div>
+          <div class="g-field">
+            <label>Room (–1 = entire building)</label>
+            <input type="number" id="ex-room" value="-1" min="-1">
+          </div>
+          <div class="g-field">
+            <label>Day of week (0–6, –1 = any)</label>
+            <input type="number" id="ex-dow" value="-1" min="-1" max="6">
+          </div>
+        </div>
+        <div class="g2">
+          <div class="g-field">
+            <label>Block start time</label>
+            <input type="time" id="ex-start" value="00:00">
+          </div>
+          <div class="g-field">
+            <label>Block end time</label>
+            <input type="time" id="ex-end" value="23:59">
+          </div>
+        </div>
+        <div class="flex gap8 mt12" style="align-items:center">
+          <button class="btn danger" onclick="addException()">Add exception</button>
+          <span id="ex-msg" style="font-size:11px;font-family:var(--mono);color:var(--muted)"></span>
+        </div>
+      </div>
+
+      <div class="card-title">Current exceptions</div>
+      <div id="exc-table"></div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════════ -->
+
+    <!-- ?????????????????????????????????????????????????????? -->
+    <!-- PANEL: PEOPLE -->
+    <!-- ?????????????????????????????????????????????????????? -->
+    <div id="panel-people" class="panel">
+      <div class="page-title">People Manager</div>
+      <div class="page-sub">Add people / characters to the people table used by permissions, analytics, and swipes</div>
+
+      <div class="card">
+        <div class="card-title">Add or update person</div>
+        <div class="g3" style="margin-bottom:12px">
+          <div class="g-field">
+            <label>Person ID</label>
+            <input type="number" id="pe-id" value="3001" min="1">
+          </div>
+          <div class="g-field">
+            <label>Name</label>
+            <input type="text" id="pe-name" value="New Person">
+          </div>
+          <div class="g-field">
+            <label>Role</label>
+            <select id="pe-role">
+              <option value="student">student</option>
+              <option value="faculty">faculty</option>
+              <option value="staff">staff</option>
+              <option value="admin">admin</option>
+            </select>
+          </div>
+        </div>
+        <div class="g3">
+          <div class="g-field">
+            <label>Authority level (1-5)</label>
+            <input type="number" id="pe-auth" value="1" min="1" max="5">
+          </div>
+          <div class="g-field">
+            <label>Group</label>
+            <input type="text" id="pe-group" value="general">
+          </div>
+          <div class="g-field">
+            <label>Action</label>
+            <div class="flex gap8">
+              <button class="btn success" onclick="addPerson()">Save person</button>
+              <button class="btn" onclick="refreshPeopleTable()">Refresh</button>
+            </div>
+          </div>
+        </div>
+        <div class="mt12"><span id="pe-msg" style="font-size:11px;font-family:var(--mono);color:var(--muted)"></span></div>
+      </div>
+
+      <div class="card-title">Current people</div>
+      <div id="people-table"></div>
+    </div>
+
+    <!-- PANEL: BROWSE -->
+    <!-- ══════════════════════════════════════════════════════ -->
+    <div id="panel-browse" class="panel">
+      <div class="page-title">Browse Tables</div>
+      <div class="page-sub">Inspect raw table contents — all 6 tables in the schema</div>
+      <div class="flex gap8" style="margin-bottom:16px;flex-wrap:wrap">
+        <button class="btn" onclick="browseTable('buildings')">buildings</button>
+        <button class="btn" onclick="browseTable('people')">people</button>
+        <button class="btn" onclick="browseTable('rooms')">rooms</button>
+        <button class="btn" onclick="browseTable('permissions')">permissions</button>
+        <button class="btn" onclick="browseTable('log')">log</button>
+        <button class="btn" onclick="browseTable('exceptions')">exceptions</button>
+      </div>
+      <div id="browse-result"><div class="empty">Click a table name above.</div></div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════════ -->
+    <!-- PANEL: SIMULATE -->
+    <!-- ══════════════════════════════════════════════════════ -->
+    <div id="panel-simulate" class="panel">
+      <div class="page-title">Batch Simulator</div>
+      <div class="page-sub">Generates random swipe attempts and logs permitted entries — mirrors makerandomenters.py</div>
+
+      <div class="card">
+        <div class="card-title">Simulation settings</div>
+        <div class="g3" style="margin-bottom:12px">
+          <div class="g-field">
+            <label>Number of swipe attempts</label>
+            <input type="number" id="sim-n" value="50" min="1" max="5000">
+          </div>
+          <div class="g-field">
+            <label>Year range</label>
+            <div class="flex gap8">
+              <input type="number" id="sim-y1" value="2024" min="2020" max="2027" style="width:80px">
+              <span style="align-self:center;color:var(--muted);font-size:11px">to</span>
+              <input type="number" id="sim-y2" value="2026" min="2020" max="2027" style="width:80px">
+            </div>
+          </div>
+          <div class="g-field">
+            <label>Action</label>
+            <div class="flex gap8">
+              <button class="btn primary" onclick="runSimulation()">Run simulation</button>
+              <button class="btn danger" onclick="clearLog(); refreshSimLog();">Clear log</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="sim-summary" style="display:none" class="result-box info mt8"></div>
+      <div class="mt16">
+        <div class="card-title">Simulation log</div>
+        <div id="sim-log-wrap"><div class="empty">Run a simulation to populate the log.</div></div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- SQL.js from CDN -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.js"></script>
+<script>
+// ════════════════════════════════════════════════════════════════
+// DATABASE SCHEMA + SEED DATA
+// ════════════════════════════════════════════════════════════════
+const SCHEMA = `
+DROP TABLE IF EXISTS exceptions;
+DROP TABLE IF EXISTS log;
+DROP TABLE IF EXISTS permissions;
+DROP TABLE IF EXISTS rooms;
+DROP TABLE IF EXISTS people;
+DROP TABLE IF EXISTS buildings;
+
+CREATE TABLE buildings(building_id INTEGER PRIMARY KEY,name TEXT NOT NULL,location TEXT NOT NULL,status INTEGER NOT NULL DEFAULT 1);
+CREATE TABLE people(person_id INTEGER PRIMARY KEY,name TEXT NOT NULL,role TEXT NOT NULL,authority_level INTEGER NOT NULL DEFAULT 1,person_group TEXT);
+CREATE TABLE rooms(building_id INTEGER NOT NULL,room_id INTEGER NOT NULL,room_number TEXT NOT NULL,purpose TEXT NOT NULL DEFAULT 'general',PRIMARY KEY(building_id,room_id));
+CREATE TABLE permissions(building_id INTEGER NOT NULL,room_id INTEGER NOT NULL,person_id INTEGER NOT NULL,authority_level INTEGER NOT NULL DEFAULT 1,start_time TEXT NOT NULL,end_time TEXT NOT NULL,PRIMARY KEY(building_id,room_id,person_id,start_time));
+CREATE TABLE log(person_id INTEGER NOT NULL,building_id INTEGER NOT NULL,room_id INTEGER NOT NULL,enter_time TEXT NOT NULL,PRIMARY KEY(person_id,building_id,room_id,enter_time));
+CREATE TABLE exceptions(person_id INTEGER NOT NULL,building_id INTEGER NOT NULL,room_id INTEGER NOT NULL,start_time TEXT NOT NULL,end_time TEXT NOT NULL,PRIMARY KEY(person_id,room_id,start_time));
+
+INSERT INTO buildings(building_id,name,location,status) VALUES(17,'Science Hall','100 Academic Drive',1);
+INSERT INTO buildings(building_id,name,location,status) VALUES(25,'Engineering Tower','200 Engineering Blvd',1);
+INSERT INTO buildings(building_id,name,location,status) VALUES(42,'Library Annex','300 Campus Road',0);
+
+INSERT INTO people(person_id,name,role,authority_level,person_group) VALUES(66,'Dave Student','student',1,'biology');
+INSERT INTO people(person_id,name,role,authority_level,person_group) VALUES(84,'Carol Staff','staff',3,'facilities');
+INSERT INTO people(person_id,name,role,authority_level,person_group) VALUES(99,'Bob Faculty','faculty',4,'engineering');
+INSERT INTO people(person_id,name,role,authority_level,person_group) VALUES(1007,'Alice Admin','admin',5,'administration');
+INSERT INTO people(person_id,name,role,authority_level,person_group) VALUES(1999,'Chrinovic Mukulu','student',3,'science');
+INSERT INTO people(person_id,name,role,authority_level,person_group) VALUES(2001,'Evan Engineer','student',2,'engineering');
+INSERT INTO people(person_id,name,role,authority_level,person_group) VALUES(2002,'Fiona Faculty','faculty',4,'science');
+INSERT INTO people(person_id,name,role,authority_level,person_group) VALUES(2003,'Sam Security','staff',3,'security');
+INSERT INTO people(person_id,name,role,authority_level,person_group) VALUES(2004,'Nia Network Admin','admin',5,'information technology');
+INSERT INTO people(person_id,name,role,authority_level,person_group) VALUES(2005,'Maya Maintenance','staff',2,'facilities');
+
+INSERT INTO rooms(building_id,room_id,room_number,purpose) VALUES(17,1028,'1028','lab');
+INSERT INTO rooms(building_id,room_id,room_number,purpose) VALUES(17,102,'102','classroom');
+INSERT INTO rooms(building_id,room_id,room_number,purpose) VALUES(17,101,'101','office');
+INSERT INTO rooms(building_id,room_id,room_number,purpose) VALUES(25,333,'333','conference room');
+INSERT INTO rooms(building_id,room_id,room_number,purpose) VALUES(25,100,'100','classroom');
+INSERT INTO rooms(building_id,room_id,room_number,purpose) VALUES(25,101,'101','classroom');
+INSERT INTO rooms(building_id,room_id,room_number,purpose) VALUES(25,206,'206','faculty office');
+INSERT INTO rooms(building_id,room_id,room_number,purpose) VALUES(25,400,'400','server room');
+INSERT INTO rooms(building_id,room_id,room_number,purpose) VALUES(42,100,'100','reading room');
+INSERT INTO rooms(building_id,room_id,room_number,purpose) VALUES(42,101,'101','study hall');
+INSERT INTO rooms(building_id,room_id,room_number,purpose) VALUES(42,210,'210','archive');
+
+INSERT INTO permissions(building_id,room_id,person_id,authority_level,start_time,end_time) VALUES(17,1028,1007,5,'5,8:00','5,17:00');
+INSERT INTO permissions(building_id,room_id,person_id,authority_level,start_time,end_time) VALUES(17,102,1007,5,'-1,8:00','-1,17:00');
+INSERT INTO permissions(building_id,room_id,person_id,authority_level,start_time,end_time) VALUES(25,333,99,4,'5,8:00','5,17:00');
+INSERT INTO permissions(building_id,room_id,person_id,authority_level,start_time,end_time) VALUES(25,-1,1007,5,'-1,8:00','-1,17:00');
+INSERT INTO permissions(building_id,room_id,person_id,authority_level,start_time,end_time) VALUES(25,-1,66,1,'-1,8:00','-1,17:00');
+INSERT INTO permissions(building_id,room_id,person_id,authority_level,start_time,end_time) VALUES(17,101,66,1,'0,8:00','0,17:00');
+INSERT INTO permissions(building_id,room_id,person_id,authority_level,start_time,end_time) VALUES(17,101,66,1,'1,8:00','1,17:00');
+INSERT INTO permissions(building_id,room_id,person_id,authority_level,start_time,end_time) VALUES(17,101,66,1,'2,8:00','2,17:00');
+INSERT INTO permissions(building_id,room_id,person_id,authority_level,start_time,end_time) VALUES(17,101,66,1,'3,8:00','3,17:00');
+INSERT INTO permissions(building_id,room_id,person_id,authority_level,start_time,end_time) VALUES(17,101,66,1,'4,8:00','4,17:00');
+INSERT INTO permissions(building_id,room_id,person_id,authority_level,start_time,end_time) VALUES(17,101,66,1,'5,8:00','5,17:00');
+INSERT INTO permissions(building_id,room_id,person_id,authority_level,start_time,end_time) VALUES(17,1028,84,3,'4,8:00','4,17:00');
+INSERT INTO permissions(building_id,room_id,person_id,authority_level,start_time,end_time) VALUES(17,101,84,3,'-1,8:00','-1,17:00');
+INSERT INTO permissions(building_id,room_id,person_id,authority_level,start_time,end_time) VALUES(42,-1,99,1,'-1,08:00','-1,17:00');
+INSERT INTO permissions(building_id,room_id,person_id,authority_level,start_time,end_time) VALUES(17,1028,1999,5,'5,8:00','5,17:00');
+
+INSERT INTO exceptions(person_id,building_id,room_id,start_time,end_time) VALUES(66,42,-1,'-1,0:00','-1,23:59');
+
+INSERT INTO log(person_id,building_id,room_id,enter_time) VALUES(1007,17,1028,'2026-04-04 09:15');
+INSERT INTO log(person_id,building_id,room_id,enter_time) VALUES(1007,17,1028,'2026-04-04 10:35');
+INSERT INTO log(person_id,building_id,room_id,enter_time) VALUES(1007,17,102,'2026-04-06 08:30');
+INSERT INTO log(person_id,building_id,room_id,enter_time) VALUES(99,25,333,'2026-04-04 11:00');
+INSERT INTO log(person_id,building_id,room_id,enter_time) VALUES(99,25,333,'2026-04-04 16:45');
+INSERT INTO log(person_id,building_id,room_id,enter_time) VALUES(1007,25,400,'2026-04-07 09:20');
+INSERT INTO log(person_id,building_id,room_id,enter_time) VALUES(66,25,100,'2026-04-07 13:10');
+INSERT INTO log(person_id,building_id,room_id,enter_time) VALUES(66,17,101,'2026-04-06 12:05');
+INSERT INTO log(person_id,building_id,room_id,enter_time) VALUES(84,17,1028,'2026-04-03 14:25');
+INSERT INTO log(person_id,building_id,room_id,enter_time) VALUES(84,17,101,'2026-04-08 10:10');
+INSERT INTO log(person_id,building_id,room_id,enter_time) VALUES(1007,17,102,'2026-04-30 13:23');
+INSERT INTO log(person_id,building_id,room_id,enter_time) VALUES(1007,17,102,'2026-11-21 16:04');
+INSERT INTO log(person_id,building_id,room_id,enter_time) VALUES(1007,25,206,'2026-10-01 11:20');
+INSERT INTO log(person_id,building_id,room_id,enter_time) VALUES(1007,25,206,'2026-01-27 13:07');
+INSERT INTO log(person_id,building_id,room_id,enter_time) VALUES(66,25,333,'2026-04-18 09:44');
+INSERT INTO log(person_id,building_id,room_id,enter_time) VALUES(66,25,100,'2026-04-03 15:45');
+INSERT INTO log(person_id,building_id,room_id,enter_time) VALUES(66,17,101,'2026-04-28 15:12');
+INSERT INTO log(person_id,building_id,room_id,enter_time) VALUES(1007,17,1028,'2026-04-28 15:12');
+INSERT INTO log(person_id,building_id,room_id,enter_time) VALUES(1007,17,1028,'2026-04-28 15:19');
+INSERT INTO log(person_id,building_id,room_id,enter_time) VALUES(1007,25,400,'2026-10-28 10:55');
+INSERT INTO log(person_id,building_id,room_id,enter_time) VALUES(66,25,100,'2026-04-01 11:40');
+INSERT INTO log(person_id,building_id,room_id,enter_time) VALUES(1007,25,101,'2026-06-10 15:56');
+INSERT INTO log(person_id,building_id,room_id,enter_time) VALUES(1007,25,206,'2026-04-18 11:53');
+INSERT INTO log(person_id,building_id,room_id,enter_time) VALUES(1007,25,400,'2026-04-28 15:19');
+INSERT INTO log(person_id,building_id,room_id,enter_time) VALUES(1007,25,100,'2026-10-31 13:39');
+INSERT INTO log(person_id,building_id,room_id,enter_time) VALUES(66,17,101,'2024-08-29 12:44');
+INSERT INTO log(person_id,building_id,room_id,enter_time) VALUES(1007,17,102,'2023-10-11 14:56');
+INSERT INTO log(person_id,building_id,room_id,enter_time) VALUES(1007,17,102,'2027-02-07 15:15');
+INSERT INTO log(person_id,building_id,room_id,enter_time) VALUES(1007,25,333,'2023-04-24 11:46');
+INSERT INTO log(person_id,building_id,room_id,enter_time) VALUES(1007,17,102,'2024-12-22 09:04');
+INSERT INTO log(person_id,building_id,room_id,enter_time) VALUES(84,17,101,'2024-05-01 16:48');
+INSERT INTO log(person_id,building_id,room_id,enter_time) VALUES(1007,25,333,'2025-04-06 08:31');
+INSERT INTO log(person_id,building_id,room_id,enter_time) VALUES(1007,17,102,'2024-03-14 16:35');
+INSERT INTO log(person_id,building_id,room_id,enter_time) VALUES(84,17,101,'2027-11-12 13:02');
+INSERT INTO log(person_id,building_id,room_id,enter_time) VALUES(1999,17,1028,'2026-04-29 13:44');
+`;
+
+// ════════════════════════════════════════════════════════════════
+// ROOM DATA (for dropdowns)
+// ════════════════════════════════════════════════════════════════
+const ROOMS = {
+  17: [['1028','lab'],['102','classroom'],['101','office']],
+  25: [['333','conf. room'],['100','classroom'],['101','classroom'],['206','faculty office'],['400','server room']],
+  42: [['100','reading room'],['101','study hall'],['210','archive']]
+};
+let PEOPLE = {};
+let SIM_PEOPLE = [];
+const DOW    = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+
+// ════════════════════════════════════════════════════════════════
+// DB INIT
+// ════════════════════════════════════════════════════════════════
+let DB = null;
+
+initSqlJs({
+  locateFile: f => `https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/${f}`
+}).then(SQL => {
+  DB = new SQL.Database();
+  DB.run(SCHEMA);
+  refreshPeopleOptions();
+  onBuildingChange('e');
+  onBuildingChange('p');
+  updateAQParams();
+  refreshPermTable();
+  refreshExcTable();
+  refreshPeopleTable();
+  refreshStats();
+}).catch(e => console.error('SQL.js init failed:', e));
+
+// ════════════════════════════════════════════════════════════════
+// DB HELPERS
+// ════════════════════════════════════════════════════════════════
+function q(sql, params=[]) {
+  if (!DB) return [];
+  try {
+    const r = DB.exec(sql, params);
+    return r.length ? r[0].values : [];
+  } catch(e) { console.error(sql, e); return []; }
+}
+
+function qCols(sql, params=[]) {
+  if (!DB) return {cols:[], rows:[]};
+  try {
+    const r = DB.exec(sql, params);
+    return r.length ? {cols:r[0].columns, rows:r[0].values} : {cols:[], rows:[]};
+  } catch(e) { return {cols:['error'], rows:[[e.message]]}; }
+}
+
+// ════════════════════════════════════════════════════════════════
+// canEnter() — mirrors enterroom.py exactly
+// ════════════════════════════════════════════════════════════════
+function toMin(hhmm) {
+  const [h,m] = hhmm.split(':').map(Number);
+  return h*60+m;
+}
+function dowMatches(pStart, dow) {
+  const pd = parseInt(pStart.split(',')[0]);
+  return pd === -1 || pd === dow;
+}
+function betweenTime(t, s, e) {
+  return toMin(s.split(',')[1]) <= toMin(t) && toMin(t) <= toMin(e.split(',')[1]);
+}
+function canEnter(buildingid, roomid, userid, dow, theTime) {
+  buildingid = parseInt(buildingid);
+  roomid     = parseInt(roomid);
+  userid     = parseInt(userid);
+  dow        = parseInt(dow);
+
+  // Step 1: building status
+  const bStatus = q('SELECT status FROM buildings WHERE building_id=?', [buildingid]);
+  if (!bStatus.length || bStatus[0][0] !== 1)
+    return {ok:false, reason:'Building is locked down (status = 0)'};
+
+  // Step 2: exceptions
+  const excs = q('SELECT start_time,end_time FROM exceptions WHERE person_id=? AND building_id=? AND (room_id=? OR room_id=-1)',
+    [userid, buildingid, roomid]);
+  for (const [s,e] of excs)
+    if (dowMatches(s,dow) && betweenTime(theTime,s,e))
+      return {ok:false, reason:`Exception block: person ${userid} denied in building ${buildingid} (${s} → ${e})`};
+
+  // Step 3: permissions
+  const perms = q('SELECT start_time,end_time FROM permissions WHERE building_id=? AND (room_id=? OR room_id=-1) AND person_id=?',
+    [buildingid, roomid, userid]);
+  for (const [s,e] of perms)
+    if (dowMatches(s,dow) && betweenTime(theTime,s,e))
+      return {ok:true, reason:`Permission matched: ${s} → ${e} ${parseInt(s.split(',')[0])===-1?'(any day)':'(specific day)'}`};
+
+  return {ok:false, reason:'No matching permission row found for this person/room/time'};
+}
+
+// ════════════════════════════════════════════════════════════════
+// UI HELPERS
+// ════════════════════════════════════════════════════════════════
+function showPanel(name) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('panel-'+name).classList.add('active');
+  document.querySelector(`.nav-item[onclick="showPanel('${name}')"]`).classList.add('active');
+  if (name==='analytics') refreshStats();
+  if (name==='permissions') refreshPermTable();
+  if (name==='exceptions') refreshExcTable();
+  if (name==='people') refreshPeopleTable();
+  if (name==='simulate') refreshSimLog();
+}
+
+function onBuildingChange(prefix) {
+  const bid = parseInt(document.getElementById(prefix+'-building').value);
+  const sel = document.getElementById(prefix+'-room');
+  if (!sel) return;
+  sel.innerHTML = '';
+  (ROOMS[bid]||[]).forEach(([num,pur]) => {
+    const o = document.createElement('option');
+    o.value = num; o.textContent = `${num} — ${pur}`;
+    sel.appendChild(o);
+  });
+}
+
+function renderTable(cols, rows, badges={}) {
+  if (!rows.length) return '<div class="empty">No rows found.</div>';
+  let h = `<div class="tbl-wrap"><table><thead><tr>${cols.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>`;
+  rows.forEach(row => {
+    h += '<tr>' + row.map((v,i) => {
+      const col = cols[i];
+      if (col in badges) {
+        const cfg = badges[col];
+        const cls = cfg[v] || 'badge-blue';
+        return `<td><span class="badge ${cls}">${v===null?'null':v}</span></td>`;
+      }
+      return `<td>${v===null?'<span style="color:var(--muted)">null</span>':v}</td>`;
+    }).join('') + '</tr>';
+  });
+  return h + '</tbody></table></div>';
+}
+
+function msg(id, text, color='var(--green)') {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.textContent = text;
+  el.style.color = color;
+  setTimeout(()=>{ el.textContent = ''; }, 3000);
+}
+
+function refreshPeopleOptions() {
+  const rows = q('SELECT person_id,name FROM people ORDER BY person_id');
+  PEOPLE = {};
+  SIM_PEOPLE = [];
+  rows.forEach(([id, name]) => {
+    PEOPLE[id] = name;
+    SIM_PEOPLE.push(id);
+  });
+  ['e-person','p-person','ex-person'].forEach(id => {
+    const sel = document.getElementById(id);
+    if (!sel) return;
+    const current = sel.value;
+    sel.innerHTML = '';
+    rows.forEach(([pid, name]) => {
+      const o = document.createElement('option');
+      o.value = pid;
+      o.textContent = `${pid} ? ${name}`;
+      sel.appendChild(o);
+    });
+    if (current && PEOPLE[parseInt(current)]) sel.value = current;
+  });
+}
+
+function refreshPeopleTable() {
+  const {cols,rows} = qCols('SELECT person_id,name,role,authority_level,person_group FROM people ORDER BY person_id');
+  const target = document.getElementById('people-table');
+  if (target) target.innerHTML = renderTable(cols, rows);
+}
+
+function addPerson() {
+  const id = parseInt(document.getElementById('pe-id').value);
+  const name = document.getElementById('pe-name').value.trim();
+  const role = document.getElementById('pe-role').value;
+  const auth = parseInt(document.getElementById('pe-auth').value);
+  const group = document.getElementById('pe-group').value.trim();
+  if (!id || !name || !role || auth < 1 || auth > 5) {
+    msg('pe-msg', 'Enter a valid id, name, role, and authority level 1-5.', 'var(--red)');
+    return;
+  }
+  try {
+    DB.run('INSERT OR REPLACE INTO people(person_id,name,role,authority_level,person_group) VALUES(?,?,?,?,?)',
+      [id, name, role, auth, group]);
+    refreshPeopleOptions();
+    refreshPeopleTable();
+    refreshStats();
+    msg('pe-msg', '? Person saved');
+  } catch(e) { msg('pe-msg', 'Error: '+e.message, 'var(--red)'); }
+}
+
+
+// ════════════════════════════════════════════════════════════════
+// PANEL: ENTRY
+// ════════════════════════════════════════════════════════════════
+function checkEntry() {
+  const building = document.getElementById('e-building').value;
+  const room     = document.getElementById('e-room').value;
+  const person   = document.getElementById('e-person').value;
+  const dow      = parseInt(document.getElementById('e-dow').value);
+  const time     = document.getElementById('e-time').value;
+  const res      = canEnter(building, room, person, dow, time);
+  const box      = document.getElementById('e-result');
+  const pname    = PEOPLE[parseInt(person)] || person;
+  const downame  = DOW[dow];
+  box.className  = 'result-box ' + (res.ok ? 'permit' : 'deny');
+
+  if (res.ok) {
+    box.textContent = `✓  ENTRY PERMITTED\n   Person : ${person} (${pname})\n   Target : Building ${building}, Room ${room}\n   When   : ${downame} at ${time}\n   Reason : ${res.reason}`;
+    const now = new Date();
+    const ts  = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')} ${time}:00`;
+    try { DB.run('INSERT OR IGNORE INTO log(person_id,building_id,room_id,enter_time) VALUES(?,?,?,?)',
+      [parseInt(person), parseInt(building), parseInt(room), ts]); } catch(_){}
+    refreshLog();
+  } else {
+    box.textContent = `✗  ENTRY DENIED\n   Person : ${person} (${pname})\n   Target : Building ${building}, Room ${room}\n   When   : ${downame} at ${time}\n   Reason : ${res.reason}`;
+  }
+}
+
+function loadSample(n) {
+  const s = [{b:'17',r:'1028',p:'1007',d:'5',t:'09:00'},
+             {b:'17',r:'1028',p:'1007',d:'5',t:'07:59'},
+             {b:'25',r:'333', p:'1007',d:'5',t:'17:00'}][n-1];
+  document.getElementById('e-building').value = s.b; onBuildingChange('e');
+  setTimeout(()=>{ document.getElementById('e-room').value = s.r; }, 10);
+  document.getElementById('e-person').value = s.p;
+  document.getElementById('e-dow').value    = s.d;
+  document.getElementById('e-time').value   = s.t;
+}
+
+function refreshLog() {
+  const {cols,rows} = qCols('SELECT person_id,building_id,room_id,enter_time FROM log ORDER BY enter_time DESC LIMIT 100');
+  document.getElementById('log-wrap').innerHTML = renderTable(cols, rows);
+}
+
+function clearLog() {
+  if (DB) { DB.run('DELETE FROM log'); refreshLog(); refreshStats(); }
+}
+
+// ════════════════════════════════════════════════════════════════
+// PANEL: ANALYTICS
+// ════════════════════════════════════════════════════════════════
+const AQ = {
+  1:{
+    sql:`SELECT b.name AS building, l.room_id AS room, COUNT(*) AS entry_count
+         FROM log l JOIN buildings b ON l.building_id=b.building_id
+         GROUP BY l.building_id,l.room_id ORDER BY entry_count DESC`,
+    params:[],
+    label:`SELECT building, room_id, COUNT(*) AS entry_count FROM log GROUP BY building_id, room_id ORDER BY entry_count DESC`
+  },
+  2:{
+    sql:`SELECT p.name, l.person_id, COUNT(*) AS entry_count
+         FROM log l JOIN people p ON l.person_id=p.person_id
+         GROUP BY l.person_id ORDER BY entry_count DESC`,
+    params:[],
+    label:`SELECT name, person_id, COUNT(*) AS entry_count FROM log GROUP BY person_id ORDER BY entry_count DESC`
+  },
+  3:{
+    sql:`SELECT COUNT(*) AS times_entered FROM log WHERE person_id=:p AND room_id=:r`,
+    params:[{k:'p',lbl:'Person ID',def:'1007'},{k:'r',lbl:'Room ID',def:'101'}],
+    label:`SELECT COUNT(*) FROM log WHERE person_id=P AND room_id=R`
+  },
+  4:{
+    sql:`SELECT enter_time,building_id,room_id FROM log WHERE person_id=:p AND room_id=:r ORDER BY enter_time`,
+    params:[{k:'p',lbl:'Person ID',def:'1007'},{k:'r',lbl:'Room ID',def:'101'}],
+    label:`SELECT enter_time FROM log WHERE person_id=P AND room_id=R ORDER BY enter_time`
+  },
+  5:{
+    sql:`SELECT p.name,p.person_id,p.role,p.authority_level FROM permissions pm
+         JOIN people p ON pm.person_id=p.person_id
+         WHERE pm.building_id=:b AND (pm.room_id=:r OR pm.room_id=-1)
+         GROUP BY p.person_id`,
+    params:[{k:'b',lbl:'Building ID',def:'17'},{k:'r',lbl:'Room ID',def:'101'}],
+    label:`SELECT name, person_id, role FROM permissions JOIN people WHERE building_id=B AND (room_id=R OR room_id=-1)`
+  },
+  6:{
+    sql:`SELECT person_id,name,role,authority_level,person_group FROM people
+         WHERE authority_level=(SELECT MAX(authority_level) FROM people)
+         ORDER BY person_id`,
+    params:[],
+    label:`SELECT person_id, name, role, authority_level FROM people WHERE authority_level = max(authority_level)`
+  },
+  7:{
+    sql:`SELECT name,location,CASE status WHEN 1 THEN 'open' ELSE 'locked down' END AS status FROM buildings ORDER BY status DESC`,
+    params:[],
+    label:`SELECT name, location, status FROM buildings ORDER BY status DESC`
+  },
+  8:{
+    sql:`SELECT b.name AS building, r.room_id AS room, r.purpose,
+              (SELECT authority_level FROM people WHERE person_id=:p) AS person_auth
+         FROM rooms r JOIN buildings b ON r.building_id=b.building_id
+         WHERE b.status=1
+           AND (SELECT authority_level FROM people WHERE person_id=:p) >=
+               COALESCE((SELECT MIN(authority_level) FROM permissions WHERE building_id=r.building_id AND (room_id=r.room_id OR room_id=-1)),1)
+         ORDER BY r.building_id,r.room_id`,
+    params:[{k:'p',lbl:'Person ID',def:'1007'}],
+    label:`SELECT building, room WHERE person authority_level >= required authority_level`
+  },
+  9:{
+    sql:`SELECT DISTINCT p.role,p.name,p.person_id FROM permissions pm
+         JOIN people p ON pm.person_id=p.person_id
+         WHERE pm.building_id=:b AND (pm.room_id=:r OR pm.room_id=-1)`,
+    params:[{k:'b',lbl:'Building ID',def:'17'},{k:'r',lbl:'Room ID',def:'101'}],
+    label:`SELECT DISTINCT role, name FROM permissions JOIN people WHERE building_id=B AND (room_id=R OR room_id=-1)`
+  },
+  10:{
+    sql:`SELECT p.name,pm.start_time,pm.end_time,pm.room_id FROM permissions pm
+         JOIN people p ON pm.person_id=p.person_id
+         WHERE pm.building_id=:b AND (pm.room_id=:r OR pm.room_id=-1)
+           AND CAST(pm.start_time AS TEXT) LIKE (:dow||',%')`,
+    params:[{k:'b',lbl:'Building ID',def:'17'},{k:'r',lbl:'Room ID',def:'101'},{k:'dow',lbl:'Day (0–6 or –1)',def:'-1'}],
+    label:`SELECT name, start_time, end_time FROM permissions JOIN people WHERE building_id=B, room_id=R, day=DOW`
+  }
+};
+
+function updateAQParams() {
+  const qn = parseInt(document.getElementById('aq-select').value);
+  const wrap = document.getElementById('aq-params');
+  wrap.innerHTML = '';
+  (AQ[qn].params||[]).forEach(({k,lbl,def}) => {
+    const d = document.createElement('div');
+    d.className = 'g-field';
+    d.style.cssText = 'min-width:90px';
+    d.innerHTML = `<label>${lbl}</label><input type="text" id="aq-p-${k}" value="${def}" style="width:90px">`;
+    wrap.appendChild(d);
+  });
+}
+
+function runAQ() {
+  const qn  = parseInt(document.getElementById('aq-select').value);
+  const cfg  = AQ[qn];
+  const paramObj = {};
+  (cfg.params||[]).forEach(({k}) => {
+    const v = document.getElementById(`aq-p-${k}`)?.value || '';
+    paramObj[':'+k] = isNaN(v) || v==='' ? v : Number(v);
+  });
+  const sqlBox = document.getElementById('aq-sql');
+  sqlBox.style.display = 'block';
+  sqlBox.innerHTML = `<span class="sql-kw">SQL:</span> ${cfg.label}`;
+  const {cols,rows} = qCols(cfg.sql, paramObj);
+  const badges = {status:{open:'badge-green','locked down':'badge-red'}};
+  document.getElementById('aq-result').innerHTML = renderTable(cols, rows, badges);
+}
+
+function refreshStats() {
+  const entries    = (q('SELECT COUNT(*) FROM log')[0]||[0])[0];
+  const uniqPeople = (q('SELECT COUNT(DISTINCT person_id) FROM log')[0]||[0])[0];
+  const uniqRooms  = (q('SELECT COUNT(DISTINCT room_id) FROM log')[0]||[0])[0];
+  const perms      = (q('SELECT COUNT(*) FROM permissions')[0]||[0])[0];
+  document.getElementById('stat-row').innerHTML = `
+    <div class="stat"><div class="stat-val">${entries}</div><div class="stat-lbl">Log entries</div></div>
+    <div class="stat"><div class="stat-val">${uniqPeople}</div><div class="stat-lbl">Unique people</div></div>
+    <div class="stat"><div class="stat-val">${uniqRooms}</div><div class="stat-lbl">Unique rooms</div></div>
+    <div class="stat"><div class="stat-val">${perms}</div><div class="stat-lbl">Permissions</div></div>`;
+}
+
+// ════════════════════════════════════════════════════════════════
+// PANEL: PERMISSIONS
+// ════════════════════════════════════════════════════════════════
+function grantPerm() {
+  const person   = parseInt(document.getElementById('p-person').value);
+  const building = parseInt(document.getElementById('p-building').value);
+  const room     = parseInt(document.getElementById('p-room').value);
+  const auth     = parseInt(document.getElementById('p-auth').value);
+  const dow      = document.getElementById('p-dow').value;
+  const start    = document.getElementById('p-start').value;
+  const end      = document.getElementById('p-end').value;
+  try {
+    DB.run('INSERT OR REPLACE INTO permissions VALUES(?,?,?,?,?,?)',
+      [building, room, person, auth, `${dow},${start}`, `${dow},${end}`]);
+    msg('p-msg', '✓ Permission granted');
+    refreshPermTable();
+    refreshStats();
+  } catch(e) { msg('p-msg', 'Error: '+e.message, 'var(--red)'); }
+}
+
+function refreshPermTable() {
+  const {cols,rows} = qCols(`
+    SELECT pe.name AS person, pm.building_id, pm.room_id,
+           pm.authority_level, pm.start_time, pm.end_time
+    FROM permissions pm JOIN people pe ON pm.person_id=pe.person_id
+    ORDER BY pm.building_id, pm.room_id, pe.name`);
+  document.getElementById('perm-table').innerHTML = renderTable(cols, rows);
+}
+
+// ════════════════════════════════════════════════════════════════
+// PANEL: EXCEPTIONS
+// ════════════════════════════════════════════════════════════════
+function addException() {
+  const person   = parseInt(document.getElementById('ex-person').value);
+  const building = parseInt(document.getElementById('ex-building').value);
+  const room     = parseInt(document.getElementById('ex-room').value);
+  const dow      = document.getElementById('ex-dow').value;
+  const start    = document.getElementById('ex-start').value;
+  const end      = document.getElementById('ex-end').value;
+  try {
+    DB.run('INSERT OR REPLACE INTO exceptions VALUES(?,?,?,?,?)',
+      [person, building, room, `${dow},${start}`, `${dow},${end}`]);
+    msg('ex-msg', '✓ Exception added');
+    refreshExcTable();
+  } catch(e) { msg('ex-msg', 'Error: '+e.message, 'var(--red)'); }
+}
+
+function refreshExcTable() {
+  const {cols,rows} = qCols(`
+    SELECT pe.name AS person, ex.building_id, ex.room_id, ex.start_time, ex.end_time
+    FROM exceptions ex JOIN people pe ON ex.person_id=pe.person_id`);
+  document.getElementById('exc-table').innerHTML = renderTable(cols, rows);
+}
+
+// ════════════════════════════════════════════════════════════════
+// PANEL: BROWSE
+// ════════════════════════════════════════════════════════════════
+function browseTable(t) {
+  const {cols,rows} = qCols(`SELECT * FROM ${t}`);
+  const badges = {status:{1:'badge-green',0:'badge-red','open':'badge-green','locked down':'badge-red'}};
+  document.getElementById('browse-result').innerHTML = renderTable(cols, rows, badges);
+}
+
+// ════════════════════════════════════════════════════════════════
+// PANEL: SIMULATE — mirrors makerandomenters.py
+// ════════════════════════════════════════════════════════════════
+const SIM_ROOMS   = [[17,1028],[17,102],[17,101],[25,333],[25,100],[25,101],[25,206],[25,400],[42,100],[42,101],[42,210]];
+
+function rnd(a,b) { return Math.floor(Math.random()*(b-a+1))+a; }
+
+function randomDate(y1,y2) {
+  const year = rnd(y1,y2), month = rnd(1,12);
+  let maxDay = 30;
+  if ([1,3,5,7,8,10,12].includes(month)) maxDay = 31;
+  else if (month===2) maxDay = (year%4===0)?29:28;
+  return `${year}-${String(month).padStart(2,'0')}-${String(rnd(1,maxDay)).padStart(2,'0')}`;
+}
+
+function randomTime() {
+  return `${String(rnd(0,23)).padStart(2,'0')}:${String(rnd(0,59)).padStart(2,'0')}`;
+}
+
+function runSimulation() {
+  const N  = parseInt(document.getElementById('sim-n').value)||50;
+  const y1 = parseInt(document.getElementById('sim-y1').value)||2024;
+  const y2 = parseInt(document.getElementById('sim-y2').value)||2026;
+  let permitted=0, denied=0;
+
+  for (let i=0; i<N; i++) {
+    const [building,room] = SIM_ROOMS[rnd(0,SIM_ROOMS.length-1)];
+    const person  = (SIM_PEOPLE.length ? SIM_PEOPLE : [1007,99,84,66])[rnd(0,(SIM_PEOPLE.length ? SIM_PEOPLE.length : 4)-1)];
+    const date    = randomDate(y1,y2);
+    const dow     = new Date(date).getDay(); // 0=Sun in JS, adjust to Mon=0
+    const pyDow   = (dow+6)%7;              // convert JS Sun=0 → Python Mon=0
+    const time    = randomTime();
+    const res     = canEnter(building, room, person, pyDow, time);
+
+    if (res.ok) {
+      permitted++;
+      try {
+        DB.run('INSERT OR IGNORE INTO log(person_id,building_id,room_id,enter_time) VALUES(?,?,?,?)',
+          [person, building, room, `${date} ${time}:00`]);
+      } catch(_){}
+    } else { denied++; }
+  }
+
+  const total = permitted+denied;
+  const pct   = total ? Math.round(permitted/total*100) : 0;
+  const sumEl = document.getElementById('sim-summary');
+  sumEl.style.display = 'block';
+  sumEl.textContent = `Simulation complete — ${N} attempts\n✓ Permitted: ${permitted} (${pct}%)    ✗ Denied: ${denied} (${100-pct}%)\n→ ${permitted} records written to log table`;
+  refreshSimLog();
+  refreshStats();
+}
+
+function refreshSimLog() {
+  const {cols,rows} = qCols('SELECT person_id,building_id,room_id,enter_time FROM log ORDER BY enter_time DESC LIMIT 200');
+  document.getElementById('sim-log-wrap').innerHTML = renderTable(cols, rows);
+}
+</script>
+</body>
+</html>
